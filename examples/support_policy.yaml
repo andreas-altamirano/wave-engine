@@ -1,0 +1,38 @@
+# Customer-support agent policy
+# This file is the same policy as 01_support_agent.py but expressed declaratively.
+# Compliance teams can edit this directly without writing Python.
+
+rules:
+  - name: high_value_refund
+    match:
+      system: stripe
+      action: refund
+      context:
+        amount: { gt: 100 }
+    score: 30
+    min_wave: 4
+    reason: "Refund over $100"
+
+  - name: external_email_with_attachment
+    match:
+      system: gmail
+      action: send
+      destination_regex: "@(?!acme\\.com$)"
+      context:
+        has_attachment: true
+    score: 35
+    reason: "External recipient + attachment"
+
+  - name: billing_touch
+    match:
+      system: stripe
+    score: 10
+    min_wave: 2
+    reason: "Billing system touched"
+
+  - name: prod_environment
+    match:
+      context:
+        env: prod
+    score: 5
+    reason: "Production environment"
